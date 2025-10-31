@@ -1,0 +1,373 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Conversor de Divisas</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            background: #f5f5f5;
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 600px;
+            margin: 0 auto;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        header h1 {
+            font-size: 2em;
+            margin-bottom: 10px;
+            color: #333;
+        }
+
+        nav {
+            background: white;
+            border: 1px solid #ddd;
+            border-radius: 10px;
+            padding: 10px;
+            margin-bottom: 20px;
+            text-align: center;
+        }
+
+        nav a {
+            color: #333;
+            text-decoration: none;
+            padding: 10px 20px;
+            margin: 0 5px;
+            border-radius: 5px;
+            display: inline-block;
+        }
+
+        nav a.active {
+            background: #eee;
+        }
+
+        .card {
+            background: white;
+            border: 1px solid #ddd;
+            border-radius: 10px;
+            padding: 30px;
+            margin-bottom: 20px;
+        }
+
+        .section {
+            display: none;
+        }
+
+        .section.active {
+            display: block;
+        }
+
+        .input-group {
+            margin-bottom: 20px;
+        }
+
+        .input-group label {
+            display: block;
+            margin-bottom: 8px;
+            color: #333;
+            font-weight: bold;
+        }
+
+        .input-group input,
+        .input-group select {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            font-size: 1em;
+        }
+
+        .input-group input:focus,
+        .input-group select:focus {
+            outline: none;
+            border-color: #999;
+        }
+
+        .convert-btn {
+            background: #333;
+            color: white;
+            padding: 15px;
+            border: none;
+            border-radius: 5px;
+            font-size: 1.1em;
+            font-weight: bold;
+            cursor: pointer;
+            width: 100%;
+            margin-bottom: 20px;
+        }
+
+        .convert-btn:hover {
+            background: #555;
+        }
+
+        .result {
+            background: #f9f9f9;
+            border: 1px solid #ddd;
+            color: #333;
+            padding: 20px;
+            border-radius: 5px;
+            text-align: center;
+            font-size: 1.5em;
+            font-weight: bold;
+        }
+
+        .result small {
+            display: block;
+            font-size: 0.5em;
+            margin-top: 10px;
+            font-weight: normal;
+            color: #666;
+        }
+
+        .error {
+            background: #fee;
+            color: #c00;
+            padding: 12px;
+            border: 1px solid #fcc;
+            border-radius: 5px;
+            margin-bottom: 15px;
+            display: none;
+        }
+
+        .about-box {
+            background: #f9f9f9;
+            border: 1px solid #ddd;
+            padding: 20px;
+            border-radius: 5px;
+            margin-top: 20px;
+        }
+
+        .about-box h3 {
+            color: #333;
+            margin-bottom: 10px;
+        }
+
+        footer {
+            background: white;
+            border: 1px solid #ddd;
+            color: #333;
+            text-align: center;
+            padding: 20px;
+            border-radius: 10px;
+            margin-top: 20px;
+        }
+
+        footer p {
+            margin: 5px 0;
+        }
+
+        @media (max-width: 600px) {
+            header h1 {
+                font-size: 1.5em;
+            }
+            
+            .card {
+                padding: 20px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>Conversor de Divisas</h1>
+            <p>Convierte entre 20 monedas</p>
+        </header>
+
+        <nav>
+            <a href="#" class="nav-link active" data-section="inicio">Inicio</a>
+            <a href="#" class="nav-link" data-section="acerca">Acerca de</a>
+        </nav>
+
+        <div class="card">
+            <!-- Sección Inicio -->
+            <div id="inicio" class="section active">
+                <div class="error" id="error"></div>
+                
+                <div class="input-group">
+                    <label>Monto</label>
+                    <input type="number" id="amount" placeholder="Ej: 1000" min="0" step="0.01">
+                </div>
+
+                <div class="input-group">
+                    <label>De</label>
+                    <select id="fromCurrency">
+                        <option value="USD">🇺🇸 USD - Dólar Estadounidense</option>
+                        <option value="EUR">🇪🇺 EUR - Euro</option>
+                        <option value="GBP">🇬🇧 GBP - Libra Esterlina</option>
+                        <option value="JPY">🇯🇵 JPY - Yen Japonés</option>
+                        <option value="CNY">🇨🇳 CNY - Yuan Chino</option>
+                        <option value="CAD">🇨🇦 CAD - Dólar Canadiense</option>
+                        <option value="AUD">🇦🇺 AUD - Dólar Australiano</option>
+                        <option value="CHF">🇨🇭 CHF - Franco Suizo</option>
+                        <option value="MXN">🇲🇽 MXN - Peso Mexicano</option>
+                        <option value="BRL">🇧🇷 BRL - Real Brasileño</option>
+                        <option value="KRW">🇰🇷 KRW - Won Surcoreano</option>
+                        <option value="INR">🇮🇳 INR - Rupia India</option>
+                        <option value="RUB">🇷🇺 RUB - Rublo Ruso</option>
+                        <option value="ARS">🇦🇷 ARS - Peso Argentino</option>
+                        <option value="CLP">🇨🇱 CLP - Peso Chileno</option>
+                        <option value="COP" selected>🇨🇴 COP - Peso Colombiano</option>
+                        <option value="SEK">🇸🇪 SEK - Corona Sueca</option>
+                        <option value="NOK">🇳🇴 NOK - Corona Noruega</option>
+                        <option value="ZAR">🇿🇦 ZAR - Rand Sudafricano</option>
+                        <option value="TRY">🇹🇷 TRY - Lira Turca</option>
+                    </select>
+                </div>
+
+                <div class="input-group">
+                    <label>A</label>
+                    <select id="toCurrency">
+                        <option value="USD" selected>🇺🇸 USD - Dólar Estadounidense</option>
+                        <option value="EUR">🇪🇺 EUR - Euro</option>
+                        <option value="GBP">🇬🇧 GBP - Libra Esterlina</option>
+                        <option value="JPY">🇯🇵 JPY - Yen Japonés</option>
+                        <option value="CNY">🇨🇳 CNY - Yuan Chino</option>
+                        <option value="CAD">🇨🇦 CAD - Dólar Canadiense</option>
+                        <option value="AUD">🇦🇺 AUD - Dólar Australiano</option>
+                        <option value="CHF">🇨🇭 CHF - Franco Suizo</option>
+                        <option value="MXN">🇲🇽 MXN - Peso Mexicano</option>
+                        <option value="BRL">🇧🇷 BRL - Real Brasileño</option>
+                        <option value="KRW">🇰🇷 KRW - Won Surcoreano</option>
+                        <option value="INR">🇮🇳 INR - Rupia India</option>
+                        <option value="RUB">🇷🇺 RUB - Rublo Ruso</option>
+                        <option value="ARS">🇦🇷 ARS - Peso Argentino</option>
+                        <option value="CLP">🇨🇱 CLP - Peso Chileno</option>
+                        <option value="COP">🇨🇴 COP - Peso Colombiano</option>
+                        <option value="SEK">🇸🇪 SEK - Corona Sueca</option>
+                        <option value="NOK">🇳🇴 NOK - Corona Noruega</option>
+                        <option value="ZAR">🇿🇦 ZAR - Rand Sudafricano</option>
+                        <option value="TRY">🇹🇷 TRY - Lira Turca</option>
+                    </select>
+                </div>
+
+                <button class="convert-btn" id="convertBtn">Convertir</button>
+
+                <div class="result" id="result">
+                    Ingresa un monto
+                </div>
+            </div>
+
+            <!-- Sección Acerca de -->
+            <div id="acerca" class="section">
+                <h2>Acerca de</h2>
+                <p>Aplicación web para convertir entre 20 monedas del mundo.</p>
+                
+                <div class="about-box">
+                    <h3>Autor</h3>
+                    <p><strong>Nombre:</strong> Laura Cartagena</p>
+                    <p><strong>Descripción:</strong> El conversor de moneda asume que las tasas de cambio para las ganancias retenidas reflejan la base histórica de la cuenta, y convierte las ganancias retenidas en los periodos históricos. El conversor calcula las ganancias retenidas y las compara con los datos convertidos.</p>
+                </div>
+            </div>
+        </div>
+
+        <footer>
+            <p></p>
+            <p> </p>
+        </footer>
+    </div>
+
+    <script>
+        // Tasas de cambio (USD = 1)
+        const rates = {
+            USD: 1,
+            EUR: 0.92,
+            GBP: 0.79,
+            JPY: 149.30,
+            CNY: 7.24,
+            CAD: 1.36,
+            AUD: 1.53,
+            CHF: 0.88,
+            MXN: 17.12,
+            BRL: 5.02,
+            KRW: 1337.50,
+            INR: 83.12,
+            RUB: 92.50,
+            ARS: 850.00,
+            CLP: 950.00,
+            COP: 4120.00,
+            SEK: 10.42,
+            NOK: 10.85,
+            ZAR: 18.65,
+            TRY: 32.15
+        };
+
+        // Elementos del DOM
+        const amountInput = document.getElementById('amount');
+        const fromCurrency = document.getElementById('fromCurrency');
+        const toCurrency = document.getElementById('toCurrency');
+        const convertBtn = document.getElementById('convertBtn');
+        const result = document.getElementById('result');
+        const error = document.getElementById('error');
+
+        // Función de conversión
+        function convertir() {
+            const amount = parseFloat(amountInput.value);
+            
+            // Validaciones
+            if (!amountInput.value) {
+                error.textContent = 'Ingresa un monto';
+                error.style.display = 'block';
+                return;
+            }
+            
+            if (amount < 0) {
+                error.textContent = 'El monto no puede ser negativo';
+                error.style.display = 'block';
+                return;
+            }
+            
+            error.style.display = 'none';
+            
+            // Fórmula: (monto / tasaOrigen) * tasaDestino
+            const from = fromCurrency.value;
+            const to = toCurrency.value;
+            const resultado = (amount / rates[from]) * rates[to];
+            
+            // Mostrar resultado con fecha
+            const fecha = new Date().toLocaleString('es-CO');
+            result.innerHTML = `
+                ${resultado.toFixed(2)} ${to}
+                <small>${fecha}</small>
+            `;
+        }
+
+        // Botón convertir
+        convertBtn.addEventListener('click', convertir);
+
+        // Enter para convertir
+        amountInput.addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') convertir();
+        });
+
+        // Navegación
+        document.querySelectorAll('.nav-link').forEach(link => {
+            link.addEventListener('click', (e) => {
+                e.preventDefault();
+                
+                document.querySelectorAll('.nav-link').forEach(l => l.classList.remove('active'));
+                document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+                
+                link.classList.add('active');
+                const section = link.getAttribute('data-section');
+                document.getElementById(section).classList.add('active');
+            });
+        });
+    </script>
+</body>
+</html>
